@@ -128,7 +128,7 @@ The independently prepared dataset was uploaded through the hosted application's
 
 **[Watch the complete Assignment 4 demonstration](https://drive.google.com/file/d/1UMjDVc3NT0cSbWGlaFxJJmY94tlhPyny/view?usp=sharing)**
 
-The **silent, captioned** recording demonstrates:
+The **captioned** recording demonstrates:
 
 - The search workspace and selection of five supplied matching posts.
 - Post metadata, commenter consolidation, and preserved evidence.
