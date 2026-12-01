@@ -1,0 +1,235 @@
+{
+  "source_mode": "synthetic_test",
+  "dataset_notice": "All names, posts, organizations and links are synthetic placeholders on the reserved example.org domain. Nothing is collected from LinkedIn.",
+  "posts": [
+    {
+      "post_url": "https://example.org/edxso/test-post-1",
+      "author": "Demo Author 1",
+      "date": "2026-11-30",
+      "snippet": "How K12 B2B Sales teams can build responsible partnerships with school directors and education advisors.",
+      "comments": [
+        {
+          "name": "Demo Person A",
+          "profile_url": "https://example.org/edxso/test-profiles/a",
+          "role": "Former Principal",
+          "organization": "Demonstration Academy Network",
+          "location": "Delhi",
+          "profile_summary": "Former school principal advising K12 institutions on curriculum and partner programs",
+          "comment": "Our school network has evaluated B2B partnership pilots with education consultants."
+        },
+        {
+          "name": "Demo Person B",
+          "profile_url": "https://example.org/edxso/test-profiles/b",
+          "role": "Education Consultant",
+          "organization": "Demo School Advisory",
+          "location": "Pune",
+          "profile_summary": "Education adviser working with independent schools on vendor selection and partnerships",
+          "comment": "District schools could benefit from practical institutional purchasing workflows."
+        },
+        {
+          "name": "Demo Person C",
+          "profile_url": "https://example.org/edxso/test-profiles/c",
+          "role": "School Director",
+          "organization": "Demo Model School",
+          "location": "Bengaluru",
+          "profile_summary": "Director responsible for school improvement and procurement decisions",
+          "comment": "A clear decision maker map helps partnership outreach."
+        },
+        {
+          "name": "Demo Person D",
+          "profile_url": "https://example.org/edxso/test-profiles/d",
+          "role": "Software Engineer",
+          "organization": "Generic Software Studio",
+          "location": "Hyderabad",
+          "profile_summary": "Builds mobile apps for unrelated consumer products",
+          "comment": "Interesting B2B marketing angle."
+        },
+        {
+          "name": "Demo Person E",
+          "profile_url": "https://example.org/edxso/test-profiles/e",
+          "role": "School Trustee",
+          "organization": "Example Education Trust",
+          "location": "Jaipur",
+          "profile_summary": "Trustee overseeing multiple K-12 schools and educational access projects",
+          "comment": "Trustees need evidence of student outcomes before approving partnerships."
+        }
+      ]
+    },
+    {
+      "post_url": "https://example.org/edxso/test-post-2",
+      "author": "Demo Author 2",
+      "date": "2026-11-29",
+      "snippet": "K12 B2B Sales: What school trustees need from institutional solution providers before a pilot.",
+      "comments": [
+        {
+          "name": "Demo Person E",
+          "profile_url": "https://example.org/edxso/test-profiles/e",
+          "role": "School Trustee",
+          "organization": "Example Education Trust",
+          "location": "Jaipur",
+          "profile_summary": "Trustee overseeing multiple K-12 schools and educational access projects",
+          "comment": "Trustees need evidence of student outcomes before approving partnerships."
+        },
+        {
+          "name": "Demo Person F",
+          "profile_url": "https://example.org/edxso/test-profiles/f",
+          "role": "Institutional Partnerships Manager",
+          "organization": "Example Learning Company",
+          "location": "Mumbai",
+          "profile_summary": "Builds partnerships with school administrators and education consultants",
+          "comment": "Partnership teams should understand how schools select vendors."
+        },
+        {
+          "name": "Demo Person G",
+          "profile_url": "https://example.org/edxso/test-profiles/g",
+          "role": "Retail Marketing Executive",
+          "organization": "Sample Retail Group",
+          "location": "Chennai",
+          "profile_summary": "Handles retail customer acquisition for a consumer chain",
+          "comment": "Marketing is changing quickly."
+        },
+        {
+          "name": "Demo Person H",
+          "profile_url": "https://example.org/edxso/test-profiles/h",
+          "role": "Education Entrepreneur",
+          "organization": "Demo Learning Network",
+          "location": "Lucknow",
+          "profile_summary": "Founded a school leadership and collaboration initiative across several institutions",
+          "comment": "School ecosystem relationships are essential for successful B2B programs."
+        }
+      ]
+    },
+    {
+      "post_url": "https://example.org/edxso/test-post-3",
+      "author": "Demo Author 3",
+      "date": "2026-11-28",
+      "snippet": "Discussion of K12 B2B Sales and how education consultants can help school networks evaluate outcomes.",
+      "comments": [
+        {
+          "name": "Demo Person A",
+          "profile_url": "https://example.org/edxso/test-profiles/a",
+          "role": "Former Principal",
+          "organization": "Demonstration Academy Network",
+          "location": "Delhi",
+          "profile_summary": "Former school principal advising K12 institutions on curriculum and partner programs",
+          "comment": "Our school network has evaluated B2B partnership pilots with education consultants."
+        },
+        {
+          "name": "Demo Person B",
+          "profile_url": "https://example.org/edxso/test-profiles/b",
+          "role": "Education Consultant",
+          "organization": "Demo School Advisory",
+          "location": "Pune",
+          "profile_summary": "Education adviser working with independent schools on vendor selection and partnerships",
+          "comment": "District schools could benefit from practical institutional purchasing workflows."
+        },
+        {
+          "name": "Demo Person H",
+          "profile_url": "https://example.org/edxso/test-profiles/h",
+          "role": "Education Entrepreneur",
+          "organization": "Demo Learning Network",
+          "location": "Lucknow",
+          "profile_summary": "Founded a school leadership and collaboration initiative across several institutions",
+          "comment": "School ecosystem relationships are essential for successful B2B programs."
+        },
+        {
+          "name": "Demo Person I",
+          "profile_url": "https://example.org/edxso/test-profiles/i",
+          "role": "Career Guidance Adviser",
+          "organization": "Example Education Services",
+          "location": "Kolkata",
+          "profile_summary": "Advises students and school leadership on career guidance programs",
+          "comment": "Counselor input can improve schools' adoption decisions."
+        }
+      ]
+    },
+    {
+      "post_url": "https://example.org/edxso/test-post-4",
+      "author": "Demo Author 4",
+      "date": "2026-11-27",
+      "snippet": "K12 B2B Sales strategies for learning and career discovery services across different schools.",
+      "comments": [
+        {
+          "name": "Demo Person C",
+          "profile_url": "https://example.org/edxso/test-profiles/c",
+          "role": "School Director",
+          "organization": "Demo Model School",
+          "location": "Bengaluru",
+          "profile_summary": "Director responsible for school improvement and procurement decisions",
+          "comment": "A clear decision maker map helps partnership outreach."
+        },
+        {
+          "name": "Demo Person F",
+          "profile_url": "https://example.org/edxso/test-profiles/f",
+          "role": "Institutional Partnerships Manager",
+          "organization": "Example Learning Company",
+          "location": "Mumbai",
+          "profile_summary": "Builds partnerships with school administrators and education consultants",
+          "comment": "Partnership teams should understand how schools select vendors."
+        },
+        {
+          "name": "Demo Person I",
+          "profile_url": "https://example.org/edxso/test-profiles/i",
+          "role": "Career Guidance Adviser",
+          "organization": "Example Education Services",
+          "location": "Kolkata",
+          "profile_summary": "Advises students and school leadership on career guidance programs",
+          "comment": "Counselor input can improve schools' adoption decisions."
+        },
+        {
+          "name": "Demo Person J",
+          "profile_url": "https://example.org/edxso/test-profiles/j",
+          "role": "Content Creator",
+          "organization": "Sample Entertainment Network",
+          "location": "Noida",
+          "profile_summary": "Creates entertainment content and travel videos",
+          "comment": "I am just exploring the discussion."
+        }
+      ]
+    },
+    {
+      "post_url": "https://example.org/edxso/test-post-5",
+      "author": "Demo Author 5",
+      "date": "2026-11-25",
+      "snippet": "Building trust in K12 B2B Sales with school leadership and authentic institutional relationships.",
+      "comments": [
+        {
+          "name": "Demo Person A",
+          "profile_url": "https://example.org/edxso/test-profiles/a",
+          "role": "Former Principal",
+          "organization": "Demonstration Academy Network",
+          "location": "Delhi",
+          "profile_summary": "Former school principal advising K12 institutions on curriculum and partner programs",
+          "comment": "Our school network has evaluated B2B partnership pilots with education consultants."
+        },
+        {
+          "name": "Demo Person E",
+          "profile_url": "https://example.org/edxso/test-profiles/e",
+          "role": "School Trustee",
+          "organization": "Example Education Trust",
+          "location": "Jaipur",
+          "profile_summary": "Trustee overseeing multiple K-12 schools and educational access projects",
+          "comment": "Trustees need evidence of student outcomes before approving partnerships."
+        },
+        {
+          "name": "Demo Person F",
+          "profile_url": "https://example.org/edxso/test-profiles/f",
+          "role": "Institutional Partnerships Manager",
+          "organization": "Example Learning Company",
+          "location": "Mumbai",
+          "profile_summary": "Builds partnerships with school administrators and education consultants",
+          "comment": "Partnership teams should understand how schools select vendors."
+        },
+        {
+          "name": "Demo Person H",
+          "profile_url": "https://example.org/edxso/test-profiles/h",
+          "role": "Education Entrepreneur",
+          "organization": "Demo Learning Network",
+          "location": "Lucknow",
+          "profile_summary": "Founded a school leadership and collaboration initiative across several institutions",
+          "comment": "School ecosystem relationships are essential for successful B2B programs."
+        }
+      ]
+    }
+  ]
+}
