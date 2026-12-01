@@ -1,147 +1,321 @@
-# EDXSO — LinkedIn School Influencer Discovery (Assignment 4)
+# ReachInbox — Full-stack Email Job Scheduler
 
-**A deployable, compliant AI-ranking MVP.** This prototype accepts a phrase such as `K12 B2B Sales`, processes five recent posts from an **explicitly supplied** dataset, deduplicates all commenter profiles across those posts, classifies their school-ecosystem relevance using **real semantic embeddings**, provides human-readable ranking reasons, and exports traceable results.
+A production-style take-home implementation of a persistent email scheduler using **TypeScript + Express + BullMQ + Redis + PostgreSQL + Elasticsearch + Ethereal SMTP + React + Tailwind**.
 
-> **Critical scope / honesty:** This does **not** fetch LinkedIn posts or commenters from LinkedIn, automatically or otherwise. The demo data are entirely synthetic placeholders (`example.org`) and do not correspond to real people, profiles or posts. Uploaded authorized records are *supplied by the reviewer*; the app never claims independent source verification. These limitations are intentional and must be disclosed to EDXSO.
+## Features
 
-## Why supplied data?
+- Real Google OAuth login/session.
+- Compose UI with CSV/TXT lead parsing and unique-email count.
+- Multiple sender identities stored per user; sender selection during scheduling.
+- BullMQ delayed jobs backed by persistent Redis — **no cron jobs**.
+- Configurable worker concurrency.
+- Redis-atomic sender/hour rate limiting.
+- Excess jobs are moved to the next hour rather than dropped.
+- Redis-atomic minimum delay between sends across workers/instances.
+- DB idempotency claim (`SCHEDULED -> PROCESSING`) prevents two workers from sending the same email record.
+- Ethereal SMTP sending with test preview URLs available from the Ethereal message.
+- Elasticsearch indexing and search API for email/subject/body.
+- Bull Board at `/admin/queues` for live queue visibility.
+- Real Slack OAuth + incoming webhook persistence.
+- Slack notification exactly once per sender/hour when an hourly limit is first reached.
+- Restart-safe Docker Redis/PostgreSQL/Elasticsearch volumes.
+- Scheduled and sent/failed dashboard tables with loading/empty states.
 
-The assignment explicitly permits a clearly identified test dataset when legally authorized LinkedIn search/comment access is unavailable. LinkedIn access is subject to approval and permissions. We neither evade login/CAPTCHA/rate limits nor simulate real LinkedIn discovery as live collection.
-
-## Technology stack
-
-- Python 3.11+ / Streamlit / pandas / NumPy
-- [FastEmbed](https://github.com/qdrant/fastembed), using `BAAI/bge-small-en-v1.5` CPU ONNX semantic embeddings
-- No API key or paid model required for the built-in demo
-- JSON/CSV authorized data import and export; no database in this MVP
-
-## Quick start
-
-```bash
-python -m venv .venv
-# Windows PowerShell:
-.\.venv\Scripts\Activate.ps1
-# Linux/macOS: source .venv/bin/activate
-pip install -r requirements.txt
-streamlit run app.py
-```
-
-Open the generated local URL. The first ranking call downloads the BGE model. Input `K12 B2B Sales`, leave mode on **Clearly labeled synthetic test dataset**, then inspect:
-
-1. Five recent matching synthetic posts (URLs, dates, authors, snippets)
-2. Each post's supplied commenter links
-3. Deduplicated ranking of unique commenter entries
-4. Supplied role, organization, location and school-context evidence
-5. Ranking explanations and per-post comment traceability
-6. CSV/JSON evidence exports
-
-### Test without model download
-
-```bash
-pip install -r requirements-dev.txt
-pytest -q
-```
-
-The unit tests inject a deterministic test embedding stub. They check the ingestion and ranking mathematics. **This is not the same as a live test of the FastEmbed model or Streamlit deployment.**
-
-## Input datasets
-
-### JSON
-
-```json
-{
-  "source_mode": "user_supplied_authorized",
-  "posts": [{
-    "post_url": "https://www.linkedin.com/posts/authorized-example",
-    "author": "Name supplied by authorized source",
-    "date": "2026-11-30",
-    "snippet": "K12 B2B Sales discussion",
-    "comments": [{
-      "name": "Name supplied by authorized source",
-      "profile_url": "https://www.linkedin.com/in/authorized-example/",
-      "role": "School consultant",
-      "organization": "Organization supplied by source",
-      "location": "Location supplied by source",
-      "profile_summary": "Text supplied lawfully by the evaluator",
-      "comment": "Comment supplied lawfully by the evaluator"
-    }]
-  }]
-}
-```
-
-**Important:** The JSON above only explains a schema; the URLs and people are illustrative, not claims that those posts exist. Do not submit an example as real source evidence. A real evaluation requires the full five posts and their complete commenter sets obtained lawfully.
-
-### CSV
-
-One row per commenter per post, including these required columns:
-
-`post_url,author,date,snippet,name,profile_url`
-
-Optional columns:
-
-`role,organization,location,profile_summary,comment`
-
-The CSV importer always labels these records `user_supplied_authorized`. The UI asks the uploader to confirm that the data is lawfully obtained and authorized for processing. CSV may repeat post metadata on each commenter row. For posts with **zero comments**, prefer JSON; a CSV row always represents a commenter.
-
-### Processing rules
-
-- Search phrase is matched in the *supplied post snippet* (case-insensitive, normalized spaces).
-- Select up to five latest matching posts by supplied `date`. The app warns if there are fewer than five.
-- Preserve every submitted comment under a selected post. Deduplicate profiles by normalized URL (tracking parameters and fragments removed).
-- Do not invent missing professional details. Where supplied metadata conflicts, show a conflict flag rather than silently changing the person's role.
-- Keep all post URLs and supplied comment snippets for evidence traceability.
-- Only safe HTTP(S) URLs are accepted as profile/post links. LinkedIn scraping is not implemented.
-
-## AI relevance model
-
-All ranking weights are **design decisions**, not probabilities or formal employment qualifications.
-
-| Feature | Points | Evidence source |
-|---|---:|---|
-| Semantic embedding cosine similarity (clipped to 0–1) | 75 | Model applied to provided role/org/summary/comments compared with school-network target text and search phrase |
-| Explicit school-role/education indicator | 20 | Rule-derived from **supplied** role/org/summary, no inferred identity |
-| Cross-post engagement coverage | 5 | Number of selected posts with comments by that profile |
-
-Scoring is deterministic given the model version and supplied input; ranks are sorted highest first. Similarities are not calibrated probabilities. Descriptions show source-evidence only and disclose possible conflicts. Before business use, the rubric should be evaluated using a human-labeled validation set and revised based on precision/recall and false positives.
-
-## Evaluation acceptance matrix
-
-| Assignment requirement | This MVP |
-|---|---|
-| Search phrase through UI | ✅ Implemented |
-| Five recent relevant **LinkedIn** posts fetched automatically | ❌ No authorized LinkedIn search provider; uses supplied/test posts |
-| Five matching supplied posts and all supplied commenter links | ✅ Implemented for complete input |
-| Deduplication and post provenance | ✅ Implemented |
-| Name, profile URL, role, organization, location where available | ✅ Supplied fields; no guessing |
-| School-ecosystem signals | ✅ Supplied-field indicators + embedding similarity |
-| AI-based relevance and explanations | ✅ BGE semantic embeddings; explicit heuristic |
-| Results CSV/JSON with post traceability | ✅ Implemented |
-| No fabricated real people | ✅ Synthetic examples clearly labeled; no live profile claims |
-| Running public app | ⏳ Requires deployment by the user |
-| 5–10 minute recorded demo | ⏳ Record after deployment |
-| Verified real LinkedIn data accuracy | ❌ Not possible from this package without authorized access |
-
-## Privacy and security
-
-The app performs no HTTP fetches for LinkedIn, no LinkedIn login and no outreach. User uploads are processed in Streamlit memory without intentional application-side persistence; hosting provider platform logs and session behavior may still apply. Supply only data you have a right to handle; minimize storage and remove unnecessary personal data. The test fixture contains no genuine identifiable profiles.
-
-## Project layout
+## Architecture
 
 ```text
-app.py                      Streamlit web UI
-src/pipeline.py             Input validation, five-post selection, deduplication, traceability
-src/ranking.py              FastEmbed and evidence-based semantic ranking
-scripts/make_fixture.py     Generates synthetic demo data
- data/synthetic_fixture.json (output of script)
- tests/test_pipeline.py     Automated unit/integration-style pipeline tests
-DEPLOYMENT.md               Streamlit deployment guide
-requirements.txt            Runtime dependencies
+React/Tailwind
+    |
+    | HTTP + session cookie
+    v
+Express API ---------------------------> Google OAuth
+    |                                     Slack OAuth
+    |
+    +--> PostgreSQL (source of truth)
+    |
+    +--> Redis/BullMQ
+    |       |
+    |       +--> delayed email jobs
+    |       +--> atomic hourly counters
+    |       +--> atomic sender delay lock
+    |
+    +--> Elasticsearch (search index)
+    |
+    +--> Worker(s) ---> Ethereal SMTP
+    |
+    +--> Bull Board (/admin/queues)
 ```
 
-## Next recommended work
+### Scheduling
 
-1. Deploy to Streamlit Cloud and verify model loading, not just page startup.
-2. Record a 5–10 minute honest demonstration including limitations.
-3. Obtain a lawful source of five real posts and their complete commenter data, if EDXSO can provide it; otherwise show the synthetic test dataset and the upload workflow as permitted by the assignment.
-4. Validate ranking quality against expert judgments (e.g., precision@5 and false positive analysis).
-5. Add controlled authentication and audit retention if actual personal data is processed in production.
+When a schedule is submitted, the API:
+
+1. Parses unique email addresses from CSV/TXT.
+2. Creates one relational `Email` row per recipient.
+3. Computes an initial schedule using `startTime`, `delayBetweenEmailsMs`, and `hourlyLimit`.
+4. Adds a BullMQ delayed job for each DB row using a deterministic `jobId` (`email:<emailId>`).
+5. Indexes the row in Elasticsearch.
+
+There is **no cron process**. Redis/BullMQ owns the delayed-job timing.
+
+### Restart persistence
+
+PostgreSQL stores email state and Redis is configured with AOF persistence in Docker. A delayed BullMQ job remains in Redis when the API process restarts. On startup the worker reconnects to the same queue and resumes processing existing jobs.
+
+The DB is the source of truth for idempotency. A worker atomically changes an email from `SCHEDULED` to `PROCESSING`; another worker cannot claim that same record. This protects against duplicate sends when multiple workers execute in parallel.
+
+For an ambiguous SMTP failure after the `PROCESSING` claim, the implementation deliberately does **not** automatically retry that email because retrying an unknown SMTP outcome could duplicate a message. The row is marked `FAILED` only when the SMTP call returns an error; the `PROCESSING` state is a conservative at-most-once guard for crash boundaries.
+
+### Rate limiting
+
+Each email stores the requested `hourlyLimit` and `minDelayMs`.
+
+The worker uses Redis Lua scripts for atomic operations:
+
+- `rate:<senderId>:<hour>`: increments only if the sender's hourly quota is still available.
+- `delay:<senderId>`: atomically reserves the next allowed send timestamp.
+
+This means the limit is safe across multiple worker processes/containers. If the hourly counter is full, the active BullMQ job is moved into the next hour with `moveToDelayed()` instead of failing or disappearing.
+
+A `rate-notified:<senderId>:<hour>` Redis key provides an atomic `SET NX` gate, so only the first limit hit for that sender/hour sends the Slack alert.
+
+### Load behavior
+
+For 1000+ emails scheduled at the same time:
+
+- PostgreSQL contains an individual durable record per recipient.
+- BullMQ contains one delayed job per recipient.
+- Worker concurrency is configurable (`WORKER_CONCURRENCY`).
+- The sender delay lock serializes actual sends to the configured minimum spacing.
+- The hourly counter pushes excess work into future hour windows.
+- Workers can run on multiple API/worker instances without relying on local memory for rate state.
+
+## Project structure
+
+```text
+.
+├── apps/
+│   ├── api/
+│   │   ├── prisma/schema.prisma
+│   │   └── src/
+│   │       ├── config/       # validated environment config
+│   │       ├── db/           # Prisma
+│   │       ├── lib/          # Redis + Elasticsearch clients
+│   │       ├── middleware/   # auth guard
+│   │       ├── queue/        # BullMQ + worker + Redis rate limiting
+│   │       ├── routes/       # auth, Slack, scheduling APIs
+│   │       ├── services/     # SMTP, Slack, search
+│   │       └── server.ts
+│   └── web/
+│       └── src/
+│           ├── components/   # reusable UI
+│           ├── pages/        # login/dashboard
+│           ├── lib/          # Axios API client
+│           └── types/
+├── docker-compose.yml
+└── README.md
+```
+
+## Requirements
+
+- Node.js 22+
+- Docker Desktop / Docker Engine
+- Google Cloud OAuth credentials
+- Slack app credentials
+- Ethereal account credentials (or use the demo-sender endpoint to create an Ethereal test account)
+
+## 1. Start infrastructure
+
+```bash
+docker compose up -d postgres redis elasticsearch kibana
+```
+
+Services:
+
+- PostgreSQL: `localhost:5432`
+- Redis: `localhost:6379`
+- Elasticsearch: `localhost:9200`
+- Kibana: `localhost:5601`
+
+Redis uses an AOF volume, so BullMQ delayed jobs survive API restarts.
+
+## 2. Configure API
+
+```bash
+cd apps/api
+cp .env.example .env
+```
+
+Set at minimum:
+
+```env
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/reachinbox
+REDIS_URL=redis://localhost:6379
+ELASTICSEARCH_URL=http://localhost:9200
+SESSION_SECRET=use-a-long-random-secret
+ETHEREAL_USER=your-ethereal-user
+ETHEREAL_PASS=your-ethereal-password
+DEFAULT_SENDER_EMAIL=your-ethereal-from-address
+```
+
+### Google OAuth
+
+Create a Web OAuth client in Google Cloud Console and configure:
+
+```text
+Authorized redirect URI:
+http://localhost:4000/auth/google/callback
+```
+
+Set:
+
+```env
+GOOGLE_CLIENT_ID=...
+GOOGLE_CLIENT_SECRET=...
+GOOGLE_CALLBACK_URL=http://localhost:4000/auth/google/callback
+```
+
+### Slack OAuth
+
+Create a Slack app and enable OAuth. Add the redirect URI:
+
+```text
+http://localhost:4000/auth/slack/callback
+```
+
+Request the scopes:
+
+```text
+chat:write
+incoming-webhook
+```
+
+Set:
+
+```env
+SLACK_CLIENT_ID=...
+SLACK_CLIENT_SECRET=...
+SLACK_REDIRECT_URI=http://localhost:4000/auth/slack/callback
+```
+
+The dashboard's **Connect Slack** button starts the real OAuth flow. The resulting incoming webhook is stored against the logged-in user/tenant. If Slack is disconnected, rate-limit notifications are skipped safely.
+
+## 3. Install and migrate
+
+From the repository root:
+
+```bash
+npm install
+cd apps/api
+npx prisma generate
+npx prisma migrate dev --name init
+```
+
+## 4. Run
+
+Terminal 1:
+
+```bash
+npm run dev:api
+```
+
+Terminal 2:
+
+```bash
+npm run dev:web
+```
+
+Open `http://localhost:5173`.
+
+Bull Board:
+
+```text
+http://localhost:4000/admin/queues
+```
+
+Default queue credentials are controlled by `BULL_BOARD_USER` / `BULL_BOARD_PASS`.
+
+## API summary
+
+### Auth
+
+- `GET /auth/google`
+- `GET /auth/google/callback`
+- `GET /auth/me`
+- `POST /auth/logout`
+
+### Email scheduling
+
+`POST /api/emails/schedule` as `multipart/form-data`:
+
+```text
+subject
+body
+leads       # CSV/TXT file
+startTime   # ISO datetime
+senderId
+hourlyLimit
+delayBetweenEmailsMs
+```
+
+Other endpoints:
+
+- `GET /api/emails/scheduled`
+- `GET /api/emails/sent`
+- `GET /api/emails/search?q=alice`
+- `GET /api/emails/senders`
+- `POST /api/emails/senders/ethereal-demo`
+
+### Slack
+
+- `GET /auth/slack/connect`
+- `GET /auth/slack/callback`
+- `POST /auth/slack/disconnect`
+
+## Configurable throughput
+
+Example:
+
+```env
+WORKER_CONCURRENCY=10
+MAX_EMAILS_PER_HOUR=200
+MIN_SEND_DELAY_MS=2000
+```
+
+The UI also stores a per-schedule hourly limit and minimum delay on every email. This lets different campaigns have different throttling policies while the environment values provide safe defaults.
+
+## Demo / restart test
+
+1. Start Docker infrastructure.
+2. Start API and frontend.
+3. Login with Google.
+4. Optionally connect Slack.
+5. Open **Compose new email**.
+6. Enter subject/body and upload a CSV containing 10–20 email addresses.
+7. Pick a start time 30–60 seconds in the future.
+8. Set `Delay = 2000ms` and `Hourly limit = 3` for an obvious demo.
+9. Open the Scheduled tab and Bull Board.
+10. Stop the API process while jobs are still delayed.
+11. Start the API again.
+12. BullMQ reconnects to Redis and the delayed jobs continue without re-creating the schedule.
+13. Open Sent to show completed jobs.
+14. With a limit of 3, the fourth job is moved to the next hour and Slack receives the rate-limit notification if connected.
+
+## Elasticsearch verification
+
+Search is available from the backend:
+
+```bash
+curl -b cookie.txt 'http://localhost:4000/api/emails/search?q=example'
+```
+
+Kibana is also available at `http://localhost:5601` for inspecting the `emails` index.
+
+## Assumptions / trade-offs
+
+- Ethereal is a fake SMTP service, so this implementation optimizes for deterministic demonstration rather than real-world deliverability.
+- The database is authoritative for email state; Elasticsearch is a search projection. Search indexing failures do not corrupt send state.
+- Redis is authoritative for distributed rate-limit/delay coordination.
+- The implementation favors **at-most-once sending** at the SMTP crash boundary. A process crash after SMTP accepts a message but before PostgreSQL records `SENT` is intentionally not retried automatically because doing so can duplicate the email.
+- A production system would add a provider-level idempotency key or provider message API supporting idempotency, plus an operational reconciliation workflow for ambiguous `PROCESSING` records.
+- The frontend intentionally keeps the UI small and focused on the assignment flows; Bull Board provides the deeper queue operations view.
