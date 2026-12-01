@@ -48,9 +48,10 @@ try:
         posts, source_mode = parse_json_upload((ROOT / "data" / "synthetic_fixture.json").read_bytes())
     elif uploaded and accepted:
         posts, source_mode = (parse_csv_upload(uploaded.getvalue()) if uploaded.name.lower().endswith(".csv") else parse_json_upload(uploaded.getvalue()))
-        if source_mode != "user_supplied_authorized":
-            st.error("Uploaded JSON should use source_mode=user_supplied_authorized; synthetic tests belong in the demo mode.")
-            st.stop()
+        if source_mode == "synthetic_test":
+            st.info("This uploaded file is explicitly labeled SYNTHETIC TEST DATA. Results are a demonstration, not actual LinkedIn profiles or post engagement.")
+        else:
+            st.info("Processing user-supplied authorized data. Professional details and source records have not been independently verified.")
     else:
         st.info("Upload an authorized JSON/CSV and confirm you have permission, or switch to the synthetic demonstration.")
         st.stop()
